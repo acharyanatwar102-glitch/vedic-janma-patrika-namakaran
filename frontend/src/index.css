@@ -1,0 +1,20 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { @apply bg-parchment text-stone-800 font-sans antialiased; min-height: 100dvh; overflow-x: hidden; background-image: radial-gradient(circle at 20% 0%, #FFE9C7 0, transparent 40%), radial-gradient(circle at 100% 30%, #FBE3C0 0, transparent 35%); }
+img, svg { max-width: 100%; }
+.deva { font-family: "Noto Serif Devanagari","Tiro Devanagari Sanskrit",serif; }
+.btn, .btn-alt { min-height: 44px; justify-content: center; }
+.card { @apply rounded-xl border border-gold/70 bg-white/75 shadow-sm backdrop-blur; }
+.btn { @apply inline-flex items-center gap-2 rounded-md bg-maroon px-4 py-2 text-white font-medium hover:bg-red-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-50; }
+.btn-alt { @apply inline-flex items-center gap-2 rounded-md border border-maroon px-4 py-2 text-maroon font-medium hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold; }
+.input { font-size: 16px; @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron; }
+.label { @apply block text-sm font-medium text-maroon mb-1; }
+/* A4 report pages: 794 x 1123 CSS px */
+.a4 { width: 794px; height: 1123px; padding: 56px 60px; box-sizing: border-box; overflow: hidden; position: relative; margin: 0 auto 24px;
+  background: radial-gradient(ellipse at center, #FFF8E7 0%, #FDF5E6 60%, #F3E3C3 100%); color: #3b1d12; }
+.a4::before { content: ""; position: absolute; inset: 20px; border: 3px double #D4AF37; outline: 1px solid #800000; outline-offset: -8px; pointer-events: none; }
+.a4 h2 { font-family: Cinzel, "Noto Serif Devanagari", serif; color: #800000; font-size: 22px; border-bottom: 2px solid #FF9933; padding-bottom: 6px; margin-bottom: 14px; }
+.a4 td, .a4 th { padding: 4px 8px; border-bottom: 1px solid #e7d3a3; text-align: left; font-size: 13px; vertical-align: top; }
+.a4 th { color: #800000; width: 38%; font-weight: 600; }
+@media print { .print-reset { width: auto !important; height: auto !important; overflow: visible !important; } #report-scale { transform: none !important; } body * { visibility: hidden; } #report, #report * { visibility: visible; } #report { position: absolute; left: 0; top: 0; }
+  .a4 { margin: 0; page-break-after: always; } @page { size: A4; margin: 0; } }
