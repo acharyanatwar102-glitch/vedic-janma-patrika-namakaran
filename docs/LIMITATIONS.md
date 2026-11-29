@@ -23,3 +23,9 @@
 - The Python function bundles pyswisseph, timezonefinder (+numpy/h3) and psycopg. If Vercel reports it exceeds 250 MB, or cannot install pyswisseph, send the build log.
 - Free (Hobby) plans have function time limits and are for personal, non-commercial use; cold starts add a few seconds.
 - In-memory rate limiting is per function instance, so it is only a light safeguard.
+
+## v2 additions: what is and is not verified
+- Unit-tested offline (passed): dasha balance/sequence, navamsa mapping, dignity, yoga rules, house lords, daily-period arithmetic.
+- NOT run anywhere yet: the rewritten ephemeris engine (ayanamsa/node/sunrise options, boundary check), new API routes, and the new React pages. Treat the first deployment as a test.
+- "100% accurate" cannot be guaranteed; see docs/VALIDATION.md. Names: 219 starter names; about 14 of 108 padas still have no names.
+- Not included: Ashtakoota (Kundli Milan), divisional charts other than D9, Shadbala, deity artwork, nakshatra-specific mantras.

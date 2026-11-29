@@ -2,7 +2,7 @@
 ALL entries ship verified=False: they must be checked against a lexicon (e.g. Monier-Williams) before
 being marked verified. This is a starter set (see docs/LIMITATIONS.md), not the 500-name target."""
 SRC = "Common Sanskrit lexicon sense; pending lexicon check (Monier-Williams)"
-# name_en, name_sa, gender, meaning, origin
+# name_en, name_sa, gender, meaning
 _B = [
 ("Arjun","अर्जुन","boy","bright, clear, white; a Pandava prince"),("Ashwin","अश्विन्","boy","possessor of horses; a lunar month/nakshatra name"),
 ("Bharat","भरत","boy","one who is maintained/supported; an ancient king"),("Bhaskar","भास्कर","boy","maker of light; the Sun"),
@@ -40,5 +40,54 @@ _G = [
 ("Tanvi","तन्वी","girl","delicate, slender"),("Uma","उमा","girl","a name of Parvati"),("Vani","वाणी","girl","speech; Sarasvati"),
 ("Vidya","विद्या","girl","knowledge"),("Yamini","यामिनी","girl","night"),
 ]
+_B2 = [
+("Aadi","आदि","boy","beginning, first"),("Abhay","अभय","boy","fearless"),("Abhinav","अभिनव","boy","new, modern"),
+("Aditya","आदित्य","boy","son of Aditi; the Sun"),("Advait","अद्वैत","boy","non-dual, unique"),("Ajay","अजय","boy","unconquerable"),
+("Akash","आकाश","boy","sky, space"),("Amit","अमित","boy","boundless"),("Anand","आनन्द","boy","bliss, joy"),("Anil","अनिल","boy","wind"),
+("Arun","अरुण","boy","reddish; the dawn"),("Ashok","अशोक","boy","without sorrow"),("Atul","अतुल","boy","incomparable"),
+("Ayush","आयुष्","boy","long life"),("Bhuvan","भुवन","boy","world, earth"),("Chandan","चन्दन","boy","sandalwood"),
+("Chandra","चन्द्र","boy","the moon"),("Darshan","दर्शन","boy","sight, vision"),("Deepak","दीपक","boy","lamp"),
+("Devansh","देवांश","boy","a part of the divine"),("Dhairya","धैर्य","boy","courage, patience"),("Dinesh","दिनेश","boy","lord of the day; the Sun"),
+("Gaurav","गौरव","boy","pride, honour"),("Girish","गिरीश","boy","lord of the mountain; Shiva"),("Gopal","गोपाल","boy","cowherd; Krishna"),
+("Govind","गोविन्द","boy","a name of Krishna"),("Hardik","हार्दिक","boy","from the heart"),("Harish","हरीश","boy","lord Hari"),
+("Indra","इन्द्र","boy","king of the gods"),("Jagdish","जगदीश","boy","lord of the world"),("Jai","जय","boy","victory"),
+("Kailash","कैलाश","boy","Shiva's mountain abode"),("Kamal","कमल","boy","lotus"),("Krishna","कृष्ण","boy","dark; the divine cowherd of the Gita"),
+("Kunal","कुणाल","boy","lotus; a prince of ancient India"),("Lakshya","लक्ष्य","boy","aim, target"),("Madan","मदन","boy","love; Kama"),
+("Manish","मनीष","boy","lord of the mind; wisdom"),("Mayank","मयङ्क","boy","the moon"),("Naman","नमन","boy","salutation"),
+("Narayan","नारायण","boy","a name of Vishnu"),("Naveen","नवीन","boy","new"),("Nikhil","निखिल","boy","whole, complete"),
+("Om","ओम्","boy","the sacred syllable"),("Parth","पार्थ","boy","son of Pritha; Arjuna"),("Pradeep","प्रदीप","boy","lamp, light"),
+("Prakash","प्रकाश","boy","light"),("Pratik","प्रतीक","boy","symbol"),("Raj","राज","boy","king"),("Rajesh","राजेश","boy","lord of kings"),
+("Rakesh","राकेश","boy","lord of the full moon"),("Ram","राम","boy","pleasing; the hero of the Ramayana"),("Ramesh","रमेश","boy","lord Rama; Vishnu"),
+("Rudra","रुद्र","boy","a name of Shiva"),("Sanjay","सञ्जय","boy","victorious"),("Sarthak","सार्थक","boy","meaningful"),
+("Shyam","श्याम","boy","dark-blue; Krishna"),("Siddharth","सिद्धार्थ","boy","one who has achieved his goal"),("Suresh","सुरेश","boy","lord of the gods"),
+("Tanmay","तन्मय","boy","absorbed"),("Tejas","तेजस्","boy","radiance"),("Umesh","उमेश","boy","lord of Uma; Shiva"),
+("Utkarsh","उत्कर्ष","boy","excellence"),("Varun","वरुण","boy","the Vedic god of waters"),("Veer","वीर","boy","brave"),
+("Vikram","विक्रम","boy","valour, stride"),("Vinay","विनय","boy","humility, discipline"),("Vinod","विनोद","boy","amusement, joy"),
+("Vishnu","विष्णु","boy","the all-pervading"),("Yogesh","योगेश","boy","lord of yoga"),("Yuvraj","युवराज","boy","crown prince"),
+]
+_G2 = [
+("Aarti","आरती","girl","the ritual of lamps"),("Aastha","आस्था","girl","faith"),("Abha","आभा","girl","radiance"),
+("Amrita","अमृता","girl","nectar; immortal"),("Anjali","अञ्जलि","girl","offering with folded hands"),("Archana","अर्चना","girl","worship"),
+("Asha","आशा","girl","hope"),("Bhakti","भक्ति","girl","devotion"),("Bharati","भारती","girl","Sarasvati; speech"),
+("Chitra","चित्रा","girl","a nakshatra; bright, picture"),("Damini","दामिनी","girl","lightning"),("Deepa","दीपा","girl","lamp"),
+("Devi","देवी","girl","goddess"),("Durga","दुर्गा","girl","a form of Devi; hard to reach"),("Ekta","एकता","girl","unity"),
+("Gayatri","गायत्री","girl","a Vedic metre; the Gayatri mantra"),("Geeta","गीता","girl","song; the Bhagavad Gita"),("Himani","हिमानी","girl","snow, glacier"),
+("Indira","इन्दिरा","girl","beauty; Lakshmi"),("Janaki","जानकी","girl","daughter of Janaka; Sita"),("Jhanvi","जाह्नवी","girl","the river Ganga"),
+("Kalpana","कल्पना","girl","imagination"),("Kamala","कमला","girl","lotus; Lakshmi"),("Karuna","करुणा","girl","compassion"),
+("Lata","लता","girl","creeper"),("Lavanya","लावण्या","girl","grace, beauty"),("Madhuri","माधुरी","girl","sweetness"),
+("Mahima","महिमा","girl","greatness"),("Malati","मालती","girl","jasmine"),("Manisha","मनीषा","girl","wisdom"),
+("Mohini","मोहिनी","girl","enchantress"),("Namrata","नम्रता","girl","humility"),("Neelam","नीलम","girl","sapphire"),
+("Nirmala","निर्मला","girl","pure"),("Pallavi","पल्लवी","girl","new leaf, sprout"),("Parvati","पार्वती","girl","daughter of the mountain"),
+("Pratibha","प्रतिभा","girl","talent, brilliance"),("Prerna","प्रेरणा","girl","inspiration"),("Pushpa","पुष्पा","girl","flower"),
+("Rachna","रचना","girl","creation"),("Rama","रमा","girl","pleasing; Lakshmi"),("Rani","रानी","girl","queen"),("Rashmi","रश्मि","girl","ray of light"),
+("Rekha","रेखा","girl","line"),("Sakshi","साक्षी","girl","witness"),("Sandhya","सन्ध्या","girl","twilight"),("Sarasvati","सरस्वती","girl","goddess of learning"),
+("Seema","सीमा","girl","boundary"),("Shobha","शोभा","girl","splendour"),("Shruti","श्रुति","girl","that which is heard; the Vedas"),
+("Sneha","स्नेह","girl","affection"),("Sunita","सुनीता","girl","well-behaved"),("Surbhi","सुरभि","girl","fragrant"),("Swati","स्वाति","girl","a nakshatra"),
+("Tara","तारा","girl","star"),("Urmila","उर्मिला","girl","wave; wife of Lakshmana"),("Usha","उषा","girl","dawn"),("Vandana","वन्दना","girl","salutation, praise"),
+("Varsha","वर्षा","girl","rain"),("Vasudha","वसुधा","girl","the earth"),("Veena","वीणा","girl","a stringed instrument"),("Vibha","विभा","girl","radiance"),
+("Vimala","विमला","girl","pure"),("Yashoda","यशोदा","girl","bestower of glory; Krishna's foster-mother"),
+]
+
+NAMES_ALL = _B + _G + _B2 + _G2
 NAMES = [{"name_en": a, "name_sa": b, "gender": c, "meaning": d, "sanskrit_root": None, "origin": "Sanskrit",
-          "regional_language": None, "source_reference": SRC, "verified": False} for a, b, c, d in _B + _G]
+          "regional_language": None, "source_reference": SRC, "verified": False} for a, b, c, d in NAMES_ALL]

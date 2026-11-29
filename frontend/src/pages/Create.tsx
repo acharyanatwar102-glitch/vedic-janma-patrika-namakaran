@@ -19,6 +19,9 @@ const schema = z.object({
   timezone: z.string().optional(),
   tradition: z.enum(["north", "south", "east", "west"]),
   numerology_system: z.enum(["chaldean", "pythagorean"]),
+  ayanamsa: z.enum(["lahiri", "raman", "krishnamurti", "true_chitra", "yukteshwar", "fagan_bradley"]),
+  node: z.enum(["mean", "true"]),
+  sunrise_mode: z.enum(["standard", "hindu"]),
   save: z.boolean(),
 });
 type F = z.infer<typeof schema>;
@@ -28,7 +31,7 @@ export default function Create() {
   const nav = useNavigate();
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<F>({
     resolver: zodResolver(schema),
-    defaultValues: { gender: "unisex", time_exact: true, tradition: "north", numerology_system: "chaldean", save: false, time: "06:00:00" } as any,
+    defaultValues: { gender: "unisex", time_exact: true, tradition: "north", numerology_system: "chaldean", save: false, time: "06:00:00", ayanamsa: "lahiri", node: "mean", sunrise_mode: "standard" } as any,
   });
   const [q, setQ] = useState(""); const [local, setLocal] = useState<Place[]>([]); const [remote, setRemote] = useState<Place[]>([]);
   const [chosen, setChosen] = useState<Place | null>(null); const [open, setOpen] = useState(false);
@@ -127,6 +130,17 @@ export default function Create() {
           <option value="west">West Indian (Amanta, North chart)</option><option value="east">East Indian (Amanta; chart falls back to North)</option></select></div>
         <div><label className="label" htmlFor="num">Numerology system</label><select id="num" className="input" {...register("numerology_system")}><option value="chaldean">Chaldean</option><option value="pythagorean">Pythagorean</option></select></div>
       </div>
+      <details className="rounded-md border border-gold/70 p-3 text-sm">
+        <summary className="cursor-pointer text-maroon font-medium">Advanced calculation options (optional)</summary>
+        <div className="grid sm:grid-cols-3 gap-3 mt-3">
+          <div><label className="label" htmlFor="ayan">Ayanamsa</label><select id="ayan" className="input" {...register("ayanamsa")}>
+            <option value="lahiri">Lahiri (Chitra Paksha) – default</option><option value="raman">B. V. Raman</option><option value="krishnamurti">Krishnamurti (KP)</option>
+            <option value="true_chitra">True Chitra Paksha</option><option value="yukteshwar">Sri Yukteshwar</option><option value="fagan_bradley">Fagan/Bradley</option></select></div>
+          <div><label className="label" htmlFor="node">Rahu / Ketu</label><select id="node" className="input" {...register("node")}><option value="mean">Mean node (most panchangs)</option><option value="true">True node</option></select></div>
+          <div><label className="label" htmlFor="sr">Sunrise definition</label><select id="sr" className="input" {...register("sunrise_mode")}><option value="standard">Upper limb + refraction (standard)</option><option value="hindu">Disc centre, no refraction (traditional)</option></select></div>
+        </div>
+        <p className="text-stone-600 mt-2">Leave these as they are unless you are matching another panchang or software. Different choices can shift boundaries by a few minutes.</p>
+      </details>
       <label className="flex items-start gap-2"><input type="checkbox" className="h-5 w-5 mt-0.5 shrink-0 accent-[#800000]" {...register("save")} /> Save a link to this report (stores calculated data; you get a delete key)</label>
       {err && <p role="alert" className="text-red-700">{err}</p>}
       <p role="status" className={`text-sm rounded-md px-3 py-2 ${srv === "ready" ? "bg-green-50 text-green-800" : srv === "waking" ? "bg-yellow-50 text-yellow-800" : "bg-red-50 text-red-800"}`}>

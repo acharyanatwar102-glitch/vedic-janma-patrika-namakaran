@@ -51,6 +51,9 @@ class BirthInput(BaseModel):
     tradition: Literal["north", "south", "east", "west"] = "north"
     calendar: Literal["amanta", "purnimanta"] | None = None
     numerology_system: Literal["chaldean", "pythagorean"] = "chaldean"
+    ayanamsa: Literal["lahiri", "raman", "krishnamurti", "true_chitra", "yukteshwar", "fagan_bradley"] = "lahiri"
+    node: Literal["mean", "true"] = "mean"
+    sunrise_mode: Literal["standard", "hindu"] = "standard"
     weights: dict[str, float] | None = None
     save: bool = False
 
@@ -77,7 +80,8 @@ class BirthInput(BaseModel):
 def _astro(b: BirthInput):
     try:
         from . import astro  # imported lazily so the API can start for non-astro routes
-        return astro.calculate(b.date, b.time, b.latitude, b.longitude, b.timezone, b.tradition, b.calendar)
+        return astro.calculate(b.date, b.time, b.latitude, b.longitude, b.timezone, b.tradition, b.calendar,
+                              b.ayanamsa, b.node, b.sunrise_mode, b.time_exact)
     except ValueError as e:
         raise HTTPException(422, str(e))
     except Exception as e:  # HTTPException keeps CORS headers, so the browser can show the real reason
@@ -98,7 +102,12 @@ def health():
 
 @app.get("/api/config")
 def config():
-    return {"ayanamsa": "Lahiri (Chitra Paksha)", "traditions": ["north", "south", "east", "west"],
+    try:
+        from . import astro
+        ayanamsas = astro.available_ayanamsas()
+    except Exception:
+        ayanamsas = {"lahiri": "Lahiri (Chitra Paksha)"}
+    return {"ayanamsas": ayanamsas, "ayanamsa": "Lahiri (Chitra Paksha)", "traditions": ["north", "south", "east", "west"],
             "chart_styles_implemented": ["north", "south"], "numerology_systems": list(numerology.SYSTEMS),
             "default_weights": naming.DEFAULT_WEIGHTS, "database": db.enabled()}
 
@@ -120,6 +129,26 @@ def padas(nid: int):
     if not 1 <= nid <= 27:
         raise HTTPException(404, "Nakshatra must be 1-27")
     return nd.PADAS[(nid - 1) * 4:(nid - 1) * 4 + 4]
+
+
+@app.get("/api/padas")
+def all_padas():
+    return nd.PADAS
+
+
+@app.get("/api/names/by-pada")
+def names_by_pada(nakshatra: int = Query(ge=1, le=27), pada: int = Query(ge=1, le=4), gender: str = "unisex",
+                  limit: int = Query(60, le=200)):
+    rec = nd.pada_record(nakshatra, pada)
+    return {"pada": rec, "names": naming.recommend(rec, gender if gender in ("boy", "girl", "unisex") else "unisex", 0, 0, db.load_names(), None, limit)}
+
+
+@app.get("/api/numerology/name")
+def numerology_name(name: str = Query(min_length=1, max_length=80), system: Literal["chaldean", "pythagorean"] = "chaldean"):
+    comp, red = numerology.name_value(name, system)
+    t = numerology.NUMBER_TRAITS.get(red)
+    return {"name": name, "system": system, "compound": comp or None, "namaank": red or None,
+            "planet": t[0] if t else None, "gemstone": t[2] if t else None, "colors": t[3] if t else None}
 
 
 @app.get("/api/deities")

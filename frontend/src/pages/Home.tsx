@@ -16,6 +16,9 @@ const features = [
   ["पञ्चाङ्ग", "Panchang", "Tithi, Nakshatra, Yoga, Karana, Vara, sunrise and moonrise for the exact birth place and time."],
   ["कुण्डली", "Kundli", "North and South Indian charts drawn from real calculated planetary positions."],
   ["नामकरण", "Namakaran", "Names matched to the Janma Akshara with a transparent, adjustable ranking."],
+  ["दशा", "Vimshottari Dasha", "Mahadasha and Antardasha timeline calculated from the birth Moon."],
+  ["नवांश", "Navamsa and Yogas", "D9 chart, planetary dignity, house lords and classical yogas."],
+  ["शुद्धता", "Accuracy checks", "Warns when the birth time is close to a Lagna or Pada change; choose ayanamsa and node type."],
 ];
 const steps = [["1", "Enter birth details", "Date, time and your city. No latitude or longitude needed."], ["2", "We calculate", "Swiss Ephemeris with Lahiri ayanamsa."], ["3", "Download", "A4 PDF, PNG, name cards and shareable summary."]];
 
