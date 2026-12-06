@@ -57,3 +57,9 @@
 ## v9: Document studio wording
 - Standard wording in Hindi, Sanskrit, Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada and Malayalam (27 short phrases each) was written without a native-speaker review. Every line is editable in the studio; please have a native speaker check it before printing in bulk.
 - Indic fonts come from Google Fonts (Noto Serif family); if they fail to load offline, text falls back to the device font.
+
+## v10: yearly Panchang and festivals
+- Festival dates use simplified, documented rules (docs/FESTIVAL_RULES.md). Real panchangs apply extra regional and sectarian rules (for example Vaishnava Ekadashi, Bhadra avoidance, Dashami-viddha). Expect occasional one-day differences; such cases show an "also" date when the overlap is strong.
+- The 2024 reference dates in backend/tests (Maha Shivaratri 8 Mar, Holika Dahan 24 Mar, Ugadi 9 Apr, Rama Navami 17 Apr, Janmashtami 26 Aug, Ganesh Chaturthi 7 Sep, Navratri 3 Oct, Vijayadashami 12 Oct, Makar Sankranti 15 Jan) come from published calendars I recalled and were NOT run against the real ephemeris here. Run pytest where pyswisseph is installed and compare with a trusted panchang.
+- Eclipses, regional festivals outside the table, and non-Hindu festivals are not included. Years supported: 1583 to 2100.
+- A full year takes a while (tens of seconds on a cold start); the function limit is set to 60 seconds in vercel.json.

@@ -26,3 +26,8 @@
 - Hora: 12 unequal day parts and 12 night parts, Chaldean order Sun-Venus-Mercury-Moon-Saturn-Jupiter-Mars, starting with the weekday lord. Ishta Kala: ghati and pala since sunrise.
 - Mool nakshatras: Ashwini, Ashlesha, Magha, Jyeshtha, Mula, Revati (cultural note only). Namakaran dates: +10, +11, +12 days with tithi and nakshatra at local sunrise.
 - Birth time helper scans a window minute by minute (2-minute steps) for changes of Lagna and Moon pada.
+
+## Yearly Panchang (v10)
+- Tithi, nakshatra and yoga boundaries are exact crossings of the Moon-Sun elongation (12 degrees), Moon longitude (13 deg 20 min) and Sun+Moon sum (13 deg 20 min), found by bisection.
+- Lunar months run new moon to new moon (Amanta); the month name comes from the sidereal Sun sign at the starting new moon; a month whose start and end new moons fall in the same sign has no sankranti and is Adhika.
+- Festivals follow docs/FESTIVAL_RULES.md. When a tithi overlaps two days, the day with the larger overlap with the required part of the day wins; a strong overlap on the other day is reported as "also".

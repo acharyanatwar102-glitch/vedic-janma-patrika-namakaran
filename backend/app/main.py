@@ -152,6 +152,19 @@ def numerology_name(name: str = Query(min_length=1, max_length=80), system: Lite
             "planet": t[0] if t else None, "gemstone": t[2] if t else None, "colors": t[3] if t else None}
 
 
+@app.get("/api/panchang/year")
+def panchang_year(year: int = Query(ge=1583, le=2100), latitude: float = Query(ge=-90, le=90), longitude: float = Query(ge=-180, le=180),
+                  timezone: str | None = None, ayanamsa: str = "lahiri", node: str = "mean", sunrise_mode: str = "standard"):
+    try:
+        from . import yearcal
+        return yearcal.year_panchang(year, latitude, longitude, timezone, ayanamsa, node, sunrise_mode)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except Exception as e:
+        log.exception("year panchang failed")
+        raise HTTPException(500, f"Calculation engine error: {type(e).__name__}: {e}")
+
+
 @app.get("/api/selftest")
 def selftest():
     try:

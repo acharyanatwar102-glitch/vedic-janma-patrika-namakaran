@@ -193,3 +193,24 @@ def test_name_families():
     assert naming.syllable_score("दिनेश", rec)[0] == 0.75         # dental for retroflex + short for long vowel -> sound family
     assert naming.syllable_score("डीप", rec)[0] == 1.0
     assert naming.syllable_score("मोहन", rec)[0] == 0.0
+
+
+def test_year_festivals_2024_delhi():
+    pytest.importorskip("swisseph")
+    from app import yearcal
+    r = yearcal.year_panchang(2024, 28.6139, 77.2090, "Asia/Kolkata")
+    got = {f["name_en"]: f["date"] for f in r["festivals"]}
+    expected = {"Makar Sankranti": "2024-01-15", "Maha Shivaratri": "2024-03-08", "Holika Dahan": "2024-03-24", "Holi (Rangwali / Dhulandi)": "2024-03-25",
+                "Rama Navami": "2024-04-17", "Krishna Janmashtami": "2024-08-26", "Ganesh Chaturthi": "2024-09-07",
+                "Sharad Navratri begins": "2024-10-03", "Vijayadashami (Dussehra)": "2024-10-12"}
+    for name, date in expected.items():      # dates from published 2024 calendars; regional calendars can differ by a day
+        assert got.get(name) == date, (name, got.get(name), date)
+    assert 22 <= sum(1 for f in r["festivals"] if f["name_en"].endswith("Ekadashi")) <= 26
+    assert len(r["days"]) == 366 and len(r["sankranti"]) == 12
+
+
+def test_adhika_masa_2023():
+    pytest.importorskip("swisseph")
+    from app import yearcal
+    r = yearcal.year_panchang(2023, 28.6139, 77.2090, "Asia/Kolkata")
+    assert any(m["adhika"] and m["name_en"] == "Shravana" for m in r["months"])

@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { BookOpen, CalendarRange, Clock, FileText, GraduationCap, Info, ShieldCheck, Star } from "lucide-react";
+import { BookOpen, CalendarDays, CalendarRange, Clock, FileText, GraduationCap, Info, ShieldCheck, Star } from "lucide-react";
 
 const items = [
   { to: "/nakshatras", label: "Nakshatras", sa: "नक्षत्र", text: "All 27 stars with Janma Akshara syllables.", Icon: Star },
+  { to: "/year", label: "Yearly Panchang and festivals", sa: "वार्षिक", text: "Any year: every tithi, Ekadashi, festival and Sankranti, calculated by rule.", Icon: CalendarDays },
   { to: "/month", label: "Monthly Panchang", sa: "मासिक", text: "Tithi, nakshatra and yoga for every day, as a PDF.", Icon: CalendarRange },
   { to: "/documents", label: "Document studio", sa: "दस्तावेज़", text: "Namakaran invitation, naming certificate and birth announcement cards.", Icon: FileText },
   { to: "/library", label: "Sacred Library", sa: "शास्त्र", text: "Veda, Upanishad, Gita and stotra verses with sources.", Icon: BookOpen },

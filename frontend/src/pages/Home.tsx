@@ -20,6 +20,7 @@ const features = [
   ["नवांश", "Navamsa and Yogas", "D9 chart, planetary dignity, house lords and classical yogas."],
   ["शास्त्र", "Sacred Library", "Verses from the Vedas, Upanishads, Gita and stotras with transliteration, meaning and source."],
   ["वर्ग", "Divisional charts", "D2 to D12 charts, Chara Karakas, aspects, combustion, Hora and Ishta Kala."],
+  ["वार्षिक पञ्चाङ्ग", "Yearly Panchang", "Enter any year and get the full Hindu calendar with festivals, Ekadashis, Sankrantis and Adhika months, computed by rule."],
   ["दस्तावेज़", "Document studio", "Printable invitation, naming certificate and birth announcement cards, plus a monthly Panchang PDF."],
   ["शुद्धता", "Accuracy checks", "Warns when the birth time is close to a Lagna or Pada change, compares ayanamsas, and offers an engine self-test."],
 ];

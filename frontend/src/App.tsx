@@ -3,7 +3,7 @@ import { CalendarDays, Home as HomeIcon, LayoutGrid, Sparkles, Type } from "luci
 import Home from "./pages/Home"; import Create from "./pages/Create"; import Report from "./pages/Report";
 import { About, Privacy } from "./pages/Static";
 import Panchang from "./pages/Panchang"; import Names from "./pages/Names"; import Nakshatras from "./pages/Nakshatras";
-import MonthPanchang from "./pages/MonthPanchang"; import Documents from "./pages/Documents";
+import MonthPanchang from "./pages/MonthPanchang"; import YearPanchang from "./pages/YearPanchang"; import Documents from "./pages/Documents";
 import Library from "./pages/Library"; import Learn from "./pages/Learn"; import TimeHelper from "./pages/TimeHelper"; import More from "./pages/More";
 
 const tabs = [
@@ -35,7 +35,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} /><Route path="/create" element={<Create />} />
           <Route path="/report" element={<Report />} /><Route path="/report/:id" element={<Report />} />
-          <Route path="/panchang" element={<Panchang />} /><Route path="/names" element={<Names />} /><Route path="/nakshatras" element={<Nakshatras />} /><Route path="/month" element={<MonthPanchang />} /><Route path="/documents" element={<Documents />} /><Route path="/library" element={<Library />} /><Route path="/learn" element={<Learn />} /><Route path="/time-helper" element={<TimeHelper />} /><Route path="/more" element={<More />} /><Route path="/about" element={<About />} /><Route path="/privacy" element={<Privacy />} />
+          <Route path="/panchang" element={<Panchang />} /><Route path="/names" element={<Names />} /><Route path="/nakshatras" element={<Nakshatras />} /><Route path="/month" element={<MonthPanchang />} /><Route path="/year" element={<YearPanchang />} /><Route path="/documents" element={<Documents />} /><Route path="/library" element={<Library />} /><Route path="/learn" element={<Learn />} /><Route path="/time-helper" element={<TimeHelper />} /><Route path="/more" element={<More />} /><Route path="/about" element={<About />} /><Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<p>Page not found. <Link className="underline" to="/">Go home</Link></p>} />
         </Routes>
       </main>
