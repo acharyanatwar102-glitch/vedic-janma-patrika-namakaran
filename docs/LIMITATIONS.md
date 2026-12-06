@@ -53,3 +53,7 @@
 - Name matching treats short/long vowels (0.9) and dental/retroflex pairs (0.75) as related sound families, so more names appear; confirm with a priest which spellings your family accepts. 273 starter names; about 28 of 108 padas (unusual syllables such as Gha, Ṅa, Chha, Khi, Tha, Jha, Ña) still have no matching name.
 - Choghadiya uses the standard day and night cycles and was derived from the common printed tables; compare with a trusted panchang before relying on it.
 - Frontend type-checked with the local TypeScript compiler against stand-in declarations for the libraries (no real build, no browser test).
+
+## v9: Document studio wording
+- Standard wording in Hindi, Sanskrit, Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada and Malayalam (27 short phrases each) was written without a native-speaker review. Every line is editable in the studio; please have a native speaker check it before printing in bulk.
+- Indic fonts come from Google Fonts (Noto Serif family); if they fail to load offline, text falls back to the device font.
