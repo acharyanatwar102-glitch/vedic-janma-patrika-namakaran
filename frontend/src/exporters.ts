@@ -22,11 +22,12 @@ export async function exportPNG(el: HTMLElement, filename: string, scale = 3) {
   const canvas = await html2canvas(el, { scale, useCORS: true, backgroundColor: null });
   const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = filename; a.click();
 }
-/** One element -> one PDF page (format "a5" or "a4", portrait). The element must have the matching aspect ratio. */
-export async function exportElementPDF(el: HTMLElement, filename: string, format: "a4" | "a5" = "a5") {
+/** One element -> one PDF page. `format`: "a4", "a5" or [widthMm, heightMm]; landscape is chosen automatically when width > height. */
+export async function exportElementPDF(el: HTMLElement, filename: string, format: "a4" | "a5" | [number, number] = "a5") {
   await ready();
   const canvas = await html2canvas(el, { scale: 3, useCORS: true, backgroundColor: "#FDF5E6" });
-  const pdf = new jsPDF({ unit: "mm", format, compress: true });
+  const mm: [number, number] = format === "a4" ? [210, 297] : format === "a5" ? [148, 210] : format;
+  const pdf = new jsPDF({ unit: "mm", format: [Math.min(mm[0], mm[1]), Math.max(mm[0], mm[1])], orientation: mm[0] > mm[1] ? "landscape" : "portrait", compress: true });
   const w = pdf.internal.pageSize.getWidth(), h = pdf.internal.pageSize.getHeight();
   pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, w, h);
   pdf.save(filename);

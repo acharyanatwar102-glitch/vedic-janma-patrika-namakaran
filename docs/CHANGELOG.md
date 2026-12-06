@@ -6,3 +6,4 @@
 - v5: planet themes (effects), special conditions (Mangal, Kaal Sarp, Grahan, Mool), customary remedies, planet/house reference in Learn.
 - v6: Monthly Panchang PDF, Document studio (invitation, certificate, announcement), report page chooser, recent reports, ayanamsa comparison, engine self-test.
 - v7: Adhika masa, Choghadiya and Hora tables, Bhava Chalit (equal), name sound-families, 54 more names, Lo Shu grid, JSON data export, remembered options, pre-1970 time-zone warning, TypeScript fix (no ES2021-only APIs).
+- v8: Document studio fix (typing lost focus after one letter because the field component was re-created on every keystroke); added 3 document types (name meaning card, Janma summary card, thank-you card), 5 colour themes, 4 sizes (A5, A4, square, landscape), baby photo, custom heading, opening-line choice, name-size slider, name picker from the report, automatic draft saving.
