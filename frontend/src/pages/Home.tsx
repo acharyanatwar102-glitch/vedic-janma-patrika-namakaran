@@ -18,7 +18,10 @@ const features = [
   ["नामकरण", "Namakaran", "Names matched to the Janma Akshara with a transparent, adjustable ranking."],
   ["दशा", "Vimshottari Dasha", "Mahadasha and Antardasha timeline calculated from the birth Moon."],
   ["नवांश", "Navamsa and Yogas", "D9 chart, planetary dignity, house lords and classical yogas."],
-  ["शुद्धता", "Accuracy checks", "Warns when the birth time is close to a Lagna or Pada change; choose ayanamsa and node type."],
+  ["शास्त्र", "Sacred Library", "Verses from the Vedas, Upanishads, Gita and stotras with transliteration, meaning and source."],
+  ["वर्ग", "Divisional charts", "D2 to D12 charts, Chara Karakas, aspects, combustion, Hora and Ishta Kala."],
+  ["दस्तावेज़", "Document studio", "Printable invitation, naming certificate and birth announcement cards, plus a monthly Panchang PDF."],
+  ["शुद्धता", "Accuracy checks", "Warns when the birth time is close to a Lagna or Pada change, compares ayanamsas, and offers an engine self-test."],
 ];
 const steps = [["1", "Enter birth details", "Date, time and your city. No latitude or longitude needed."], ["2", "We calculate", "Swiss Ephemeris with Lahiri ayanamsa."], ["3", "Download", "A4 PDF, PNG, name cards and shareable summary."]];
 

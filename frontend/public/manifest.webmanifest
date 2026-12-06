@@ -1,0 +1,13 @@
+{
+  "name": "Vedic Janma Patrika & Namakaran AI",
+  "short_name": "Janma Patrika",
+  "description": "Sanskrit-first Janma Patrika, Panchang, Kundli and baby-name suggestions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FDF5E6",
+  "theme_color": "#800000",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

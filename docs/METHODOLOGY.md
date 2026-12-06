@@ -18,3 +18,11 @@
 - Dignity: exaltation, debilitation and own-sign tables (Rahu/Ketu excluded). Yogas checked: Gaja Kesari, Budha-Aditya, Chandra-Mangala, Pancha Mahapurusha.
 - Daily periods: Rahu Kalam, Yamaganda, Gulika (eighth-parts of sunrise-to-sunset), Abhijit (8th of 15 parts).
 - Boundary check: minutes since/until the Moon pada and Lagna sign last/next changed, with a warning inside 10 minutes.
+
+## v3 additions
+- Divisional charts (Parashara rules): D2 Hora (odd sign: Sun then Moon; even: Moon then Sun), D3 (sign, 5th, 9th), D4 (1st, 4th, 7th, 10th), D7 (odd from the sign, even from the 7th), D9, D10 (odd from the sign, even from the 9th), D12 (from the sign).
+- Chara Karakas: seven-planet scheme, ranked by degree within sign.
+- Aspects: all planets 7th; Mars 4/8; Jupiter 5/9; Saturn 3/10 (whole-sign houses). Combustion orbs: Moon 12, Mars 17, Mercury 14 (12 retro), Jupiter 11, Venus 10 (8 retro), Saturn 15.
+- Hora: 12 unequal day parts and 12 night parts, Chaldean order Sun-Venus-Mercury-Moon-Saturn-Jupiter-Mars, starting with the weekday lord. Ishta Kala: ghati and pala since sunrise.
+- Mool nakshatras: Ashwini, Ashlesha, Magha, Jyeshtha, Mula, Revati (cultural note only). Namakaran dates: +10, +11, +12 days with tithi and nakshatra at local sunrise.
+- Birth time helper scans a window minute by minute (2-minute steps) for changes of Lagna and Moon pada.

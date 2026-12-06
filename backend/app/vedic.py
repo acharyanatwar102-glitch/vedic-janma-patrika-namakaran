@@ -121,3 +121,158 @@ def day_periods(sunrise: float, sunset: float, weekday_sun0: int) -> dict:
     def part(n): return (sunrise + (n - 1) * ln / 8.0, sunrise + n * ln / 8.0)
     return {"rahu_kalam": part(RAHU_PART[weekday_sun0]), "yamaganda": part(YAMA_PART[weekday_sun0]),
             "gulika_kalam": part(GULIKA_PART[weekday_sun0]), "abhijit": (sunrise + 7 * ln / 15.0, sunrise + 8 * ln / 15.0)}
+
+
+# ---------------- v3: vargas, karakas, aspects, combustion, hora, mool, tithi groups ----------------
+def hora_sign(rashi: int, deg: float) -> int:
+    first = deg < 15
+    return (5 if first else 4) if rashi % 2 == 1 else (4 if first else 5)     # Leo = Sun's hora, Cancer = Moon's
+
+
+def varga_rashi(lon: float, n: int) -> int:
+    lon %= 360.0
+    s0 = int(lon // 30)
+    deg = lon - s0 * 30
+    if n == 1: return s0 + 1
+    if n == 2: return hora_sign(s0 + 1, deg)
+    if n == 9: return navamsa_rashi(lon)
+    odd = s0 % 2 == 0                                                           # Aries (index 0) is an odd sign
+    parts = {3: 3, 4: 4, 7: 7, 10: 10, 12: 12}[n]
+    idx = min(int(round(deg * 60.0, 6) // (1800.0 / parts)), parts - 1)
+    if n == 3: return ((s0 + (0, 4, 8)[idx]) % 12) + 1
+    if n == 4: return ((s0 + (0, 3, 6, 9)[idx]) % 12) + 1
+    if n == 7: return (((s0 if odd else s0 + 6) + idx) % 12) + 1
+    if n == 10: return (((s0 if odd else s0 + 8) + idx) % 12) + 1
+    return ((s0 + idx) % 12) + 1                                                # D12
+
+
+VARGAS = [1, 2, 3, 4, 7, 9, 10, 12]
+
+
+def vargas(asc_lon: float, planets: list[dict]) -> dict:
+    rows = [{"name_en": "Lagna", "name_sa": "लग्न", "values": [varga_rashi(asc_lon, n) for n in VARGAS]}]
+    for p in planets:
+        rows.append({"name_en": p["name_en"], "name_sa": p["name_sa"], "values": [varga_rashi(p["longitude"], n) for n in VARGAS]})
+    return {"columns": [f"D{n}" for n in VARGAS], "rows": rows}
+
+
+KARAKA_NAMES = [("Atmakaraka", "आत्मकारक"), ("Amatyakaraka", "अमात्यकारक"), ("Bhratrikaraka", "भ्रातृकारक"), ("Matrikaraka", "मातृकारक"),
+                ("Putrakaraka", "पुत्रकारक"), ("Gnatikaraka", "ज्ञातिकारक"), ("Darakaraka", "दारकारक")]
+SEVEN = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
+
+
+def chara_karakas(planets: list[dict]) -> list[dict]:
+    seven = sorted([p for p in planets if p["name_en"] in SEVEN], key=lambda p: -p["degree_in_sign"])
+    return [{"karaka": k, "karaka_sa": ksa, "planet": p["name_en"], "planet_sa": p["name_sa"], "degree": p["degree_in_sign"]}
+            for (k, ksa), p in zip(KARAKA_NAMES, seven)]
+
+
+ASPECTS = {"Sun": [7], "Moon": [7], "Mercury": [7], "Venus": [7], "Mars": [4, 7, 8], "Jupiter": [5, 7, 9], "Saturn": [3, 7, 10]}
+
+
+def aspects(planets: list[dict]) -> list[dict]:
+    out = []
+    for p in planets:
+        if p["name_en"] not in ASPECTS:
+            continue
+        houses = [((p["house"] + n - 2) % 12) + 1 for n in ASPECTS[p["name_en"]]]
+        hit = [q["name_en"] for q in planets if q["house"] in houses and q["name_en"] != p["name_en"]]
+        out.append({"planet": p["name_en"], "planet_sa": p["name_sa"], "houses": houses, "aspects_planets": hit})
+    return out
+
+
+def conjunctions(planets: list[dict]) -> list[dict]:
+    g = {}
+    for p in planets:
+        g.setdefault(p["rashi_number"], []).append(p["name_en"])
+    return [{"rashi": r, "planets": v} for r, v in sorted(g.items()) if len(v) > 1]
+
+
+COMBUST_ORB = {"Moon": 12, "Mars": 17, "Mercury": 14, "Jupiter": 11, "Venus": 10, "Saturn": 15}
+COMBUST_ORB_RETRO = {"Mercury": 12, "Venus": 8}
+
+
+def is_combust(name: str, lon: float, sun_lon: float, retrograde: bool) -> bool:
+    if name not in COMBUST_ORB:
+        return False
+    orb = COMBUST_ORB_RETRO.get(name, COMBUST_ORB[name]) if retrograde else COMBUST_ORB[name]
+    sep = abs(((lon - sun_lon + 180.0) % 360.0) - 180.0)
+    return sep <= orb
+
+
+MOOL = {1, 9, 10, 18, 19, 27}                    # Ashwini, Ashlesha, Magha, Jyeshtha, Mula, Revati
+GANDANTA = {(27, 4), (1, 1), (9, 4), (10, 1), (18, 4), (19, 1)}   # water-fire sign junctions
+
+
+def mool_info(nak: int, pada: int) -> dict:
+    return {"is_mool": nak in MOOL, "at_junction": (nak, pada) in GANDANTA,
+            "note": ("Traditionally, many families perform a customary shanti ritual after a birth in this nakshatra; practice varies by family and region. Please consult your family priest."
+                     if nak in MOOL else "This is not one of the six Mool (Gandmool) nakshatras.")}
+
+
+def ishta_kala(minutes_since_sunrise: float) -> dict:
+    g = minutes_since_sunrise / 24.0
+    gh = int(g)
+    return {"minutes_since_sunrise": round(minutes_since_sunrise, 1), "ghati": gh, "pala": int((g - gh) * 60)}
+
+
+HORA_SEQ = ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars"]
+WEEKDAY_LORD = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
+
+
+def hora_at(jd: float, sunrise: float, sunset: float, next_sunrise: float, weekday_sun0: int) -> dict:
+    if sunrise <= jd < sunset:
+        i = int((jd - sunrise) / ((sunset - sunrise) / 12.0))
+    else:
+        i = 12 + int((jd - sunset) / ((next_sunrise - sunset) / 12.0))
+    i = max(0, min(i, 23))
+    lord = HORA_SEQ[(HORA_SEQ.index(WEEKDAY_LORD[weekday_sun0]) + i) % 7]
+    return {"number": i + 1, "lord": lord, "lord_sa": PLANET_SA[lord], "is_day": i < 12}
+
+
+def tithi_group(n: int) -> str:
+    return ["Nanda", "Bhadra", "Jaya", "Rikta", "Purna"][((n - 1) % 15) % 5]
+
+
+def build_chart(asc_rashi: int, planets: list[dict], style: str) -> dict:
+    return {"style": style, "asc_rashi": asc_rashi,
+            "houses": [{"house": h, "rashi": ((asc_rashi + h - 2) % 12) + 1} for h in range(1, 13)],
+            "planets": [{"abbr": p["abbr"], "house": ((p["rashi_number"] - asc_rashi) % 12) + 1, "rashi": p["rashi_number"],
+                         "degree": p["degree_in_sign"], "retrograde": p["retrograde"]} for p in planets]}
+
+
+CHOG_ORDER = ["Udveg", "Char", "Labh", "Amrit", "Kaal", "Shubh", "Rog"]
+CHOG_SA = {"Udveg": "उद्वेग", "Char": "चर", "Labh": "लाभ", "Amrit": "अमृत", "Kaal": "काल", "Shubh": "शुभ", "Rog": "रोग"}
+CHOG_DAY_START = [0, 3, 6, 2, 5, 1, 4]       # Sunday..Saturday -> Udveg, Amrit, Rog, Labh, Shubh, Char, Kaal
+CHOG_GOOD = {"Amrit", "Shubh", "Labh", "Char"}
+CHOG_NIGHT_ORDER = ["Shubh", "Amrit", "Char", "Rog", "Kaal", "Labh", "Udveg"]    # night cycle; starts at index 2 x weekday (Sunday = 0)
+
+
+def choghadiya(sunrise: float, sunset: float, next_sunrise: float, wd: int) -> list:
+    """16 Choghadiya periods (8 day + 8 night) using the standard day and night cycles."""
+    out = []
+    dl, nl = (sunset - sunrise) / 8.0, (next_sunrise - sunset) / 8.0
+    for part, t0, ln, order, first in (("day", sunrise, dl, CHOG_ORDER, CHOG_DAY_START[wd]),
+                                       ("night", sunset, nl, CHOG_NIGHT_ORDER, (2 * wd) % 7)):
+        for i in range(8):
+            name = order[(first + i) % 7]
+            out.append({"period": part, "index": i + 1, "name": name, "name_sa": CHOG_SA[name], "good": name in CHOG_GOOD,
+                        "start": t0 + i * ln, "end": t0 + (i + 1) * ln})
+    return out
+
+
+def hora_table(sunrise: float, sunset: float, next_sunrise: float, wd: int) -> list:
+    out = []
+    dl, nl = (sunset - sunrise) / 12.0, (next_sunrise - sunset) / 12.0
+    i0 = HORA_SEQ.index(WEEKDAY_LORD[wd])
+    for i in range(24):
+        lord = HORA_SEQ[(i0 + i) % 7]
+        a = sunrise + i * dl if i < 12 else sunset + (i - 12) * nl
+        b = a + (dl if i < 12 else nl)
+        out.append({"number": i + 1, "lord": lord, "lord_sa": PLANET_SA[lord], "is_day": i < 12, "start": a, "end": b})
+    return out
+
+
+def chalit_house(lon: float, asc_lon: float) -> int:
+    """Equal-house Bhava Chalit: the Lagna degree is the middle of house 1; each house spans 30 degrees (middle +/- 15)."""
+    return int(((lon - asc_lon + 15.0) % 360.0) // 30.0) + 1

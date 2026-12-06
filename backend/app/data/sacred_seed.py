@@ -1,24 +1,6 @@
-"""Sacred text starter set. Only texts with a clear, citable source are marked verified."""
-TEXTS = [
- {"content_type": "invocation", "nakshatra": None, "deity": "Ganesha", "text_sa": "श्री गणेशाय नमः",
-  "transliteration": "Śrī Gaṇeśāya namaḥ", "meaning_en": "Salutations to Sri Ganesha.",
-  "source_reference": "Traditional invocation; no single scriptural source cited", "verified": False},
- {"content_type": "mantra", "nakshatra": None, "deity": "Ganesha", "text_sa": "ॐ गं गणपतये नमः",
-  "transliteration": "Oṃ gaṃ gaṇapataye namaḥ", "meaning_en": "Om, salutations to the Lord of the Ganas (bija mantra gam).",
-  "source_reference": "Traditional bija mantra; source citation pending", "verified": False},
- {"content_type": "mantra", "nakshatra": None, "deity": "Savitar",
-  "text_sa": "ॐ भूर्भुवः स्वः । तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि । धियो यो नः प्रचोदयात् ॥",
-  "transliteration": "Oṃ bhūr bhuvaḥ svaḥ | tat savitur vareṇyaṃ bhargo devasya dhīmahi | dhiyo yo naḥ pracodayāt ||",
-  "meaning_en": "We meditate on the radiance of the divine Savitar; may it inspire our understanding.",
-  "source_reference": "Rigveda 3.62.10 (Gayatri mantra)", "verified": True},
- {"content_type": "blessing", "nakshatra": None, "deity": None,
-  "text_sa": "सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः । सर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत् ॥",
-  "transliteration": "Sarve bhavantu sukhinaḥ sarve santu nirāmayāḥ | sarve bhadrāṇi paśyantu mā kaścid duḥkhabhāg bhavet ||",
-  "meaning_en": "May all be happy, may all be free from illness, may all see auspiciousness, may none suffer.",
-  "source_reference": "Widely recited shanti verse; exact textual source to be confirmed", "verified": False},
- {"content_type": "blessing", "nakshatra": None, "deity": None,
-  "text_sa": "ॐ सह नाववतु । सह नौ भुनक्तु । सह वीर्यं करवावहै । तेजस्वि नावधीतमस्तु मा विद्विषावहै । ॐ शान्तिः शान्तिः शान्तिः ॥",
-  "transliteration": "Oṃ saha nāv avatu | saha nau bhunaktu | saha vīryaṃ karavāvahai | tejasvi nāvadhītam astu mā vidviṣāvahai | oṃ śāntiḥ śāntiḥ śāntiḥ ||",
-  "meaning_en": "May we be protected together, nourished together, work together with vigour; may our learning be radiant; let there be no discord. Peace.",
-  "source_reference": "Taittiriya Upanishad (Shanti Patha, Brahmananda/Shiksha Valli)", "verified": True},
-]
+"""Sacred text starter set for database seeding, derived from data/library.py (single source of truth)."""
+from .library import LIBRARY
+
+TEXTS = [{"content_type": x["category"].lower(), "nakshatra": None, "deity": x.get("deity"), "text_sa": x["text_sa"],
+          "transliteration": x["iast"], "meaning_en": x["meaning"], "source_reference": x["source"], "verified": x["verified"]}
+         for x in LIBRARY]

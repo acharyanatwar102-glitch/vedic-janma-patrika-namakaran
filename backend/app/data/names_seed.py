@@ -88,6 +88,29 @@ _G2 = [
 ("Vimala","विमला","girl","pure"),("Yashoda","यशोदा","girl","bestower of glory; Krishna's foster-mother"),
 ]
 
-NAMES_ALL = _B + _G + _B2 + _G2
+_B3 = [
+("Ghanshyam","घनश्याम","boy","dark as a rain-cloud; a name of Krishna"),("Kumar","कुमार","boy","boy, prince; a name of Kartikeya"),
+("Chudamani","चूडामणि","boy","crest jewel"),("Lokesh","लोकेश","boy","lord of the world"),("Lochan","लोचन","boy","eye"),
+("Veda","वेद","unisex","sacred knowledge"),("Venu","वेणु","boy","flute"),("Vedant","वेदान्त","boy","the culmination of the Vedas"),
+("Kishor","किशोर","boy","youth, adolescent"),("Hiranya","हिरण्य","unisex","golden"),("Himesh","हिमेश","boy","lord of snow; Himalaya"),
+("Mihir","मिहिर","boy","the Sun; wind"),("Milan","मिलन","boy","union, meeting"),("Mukul","मुकुल","boy","bud, blossom"),
+("Mukund","मुकुन्द","boy","a name of Krishna"),("Megh","मेघ","boy","cloud"),("Tilak","तिलक","boy","mark on the forehead; ornament"),
+("Tirth","तीर्थ","boy","holy place, pilgrimage"),("Tushar","तुषार","boy","frost, snow"),("Piyush","पीयूष","boy","nectar"),
+("Pinaki","पिनाकी","boy","a name of Shiva, bearer of the Pinaka bow"),("Nutan","नूतन","unisex","new"),("Netra","नेत्र","unisex","eye"),
+("Yug","युग","boy","an era, age"),("Bhim","भीम","boy","formidable"),("Bhishma","भीष्म","boy","the awe-inspiring; the grand-sire of the Mahabharata"),
+("Bhoj","भोज","boy","a generous king"),("Jishnu","जिष्णु","boy","victorious"),("Jeevan","जीवन","boy","life"),
+("Dushyant","दुष्यन्त","boy","a king of the Puru dynasty"),("Chintan","चिन्तन","boy","reflection, contemplation"),("Chinmay","चिन्मय","boy","full of consciousness"),
+("Gunjan","गुञ्जन","unisex","humming, the hum of bees"),("Som","सोम","boy","the Moon; the Vedic soma"),("Soham","सोऽहम्","boy","I am That"),
+("Sen","सेन","boy","army"),("Kamlesh","कमलेश","boy","lord of the lotus; Vishnu"),
+]
+_G3 = [
+("Chhavi","छवि","girl","image, radiance"),("Bhoomi","भूमि","girl","earth"),("Bhavna","भावना","girl","feeling, intention"),
+("Phalguni","फाल्गुनी","girl","relating to the month and nakshatras of Phalguna"),("Seva","सेवा","girl","service"),("Lekha","लेखा","girl","writing, line"),
+("Kirti","कीर्ति","girl","fame, glory"),("Medha","मेधा","girl","intelligence"),("Meghna","मेघना","girl","cloud-like"),("Tulsi","तुलसी","girl","holy basil"),
+("Neha","नेहा","girl","affection"),("Dhara","धारा","girl","stream, flow"),("Jeevika","जीविका","girl","livelihood"),("Chitrangada","चित्राङ्गदा","girl","with beautiful limbs; a princess in the Mahabharata"),
+("Mitali","मिताली","girl","friendship"),("Mrigakshi","मृगाक्षी","girl","deer-eyed"),
+]
+
+NAMES_ALL = _B + _G + _B2 + _G2 + _B3 + _G3
 NAMES = [{"name_en": a, "name_sa": b, "gender": c, "meaning": d, "sanskrit_root": None, "origin": "Sanskrit",
           "regional_language": None, "source_reference": SRC, "verified": False} for a, b, c, d in NAMES_ALL]

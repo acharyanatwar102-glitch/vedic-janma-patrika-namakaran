@@ -44,9 +44,18 @@ export default function Panchang() {
         <Row k="Sunrise / Sunset" v={`${hm(p.sunrise)} / ${hm(p.sunset)}`} />
         <Row k="Moonrise / Moonset" v={`${hm(p.moonrise)} / ${hm(p.moonset)}`} />
         {p.periods && <><Row k="Rahu Kalam" v={rng(p.periods.rahu_kalam)} /><Row k="Yamaganda" v={rng(p.periods.yamaganda)} /><Row k="Gulika Kalam" v={rng(p.periods.gulika_kalam)} /><Row k="Abhijit Muhurta" v={rng(p.periods.abhijit)} /></>}
-        <Row k="Lunar month" v={<><span className="deva">{p.lunar_month.sa}</span> ({p.lunar_month.en}, {p.lunar_month.convention})</>} />
+        <Row k="Lunar month" v={<><span className="deva">{p.lunar_month.sa}</span> ({p.lunar_month.adhika ? "Adhika " : ""}{p.lunar_month.en}, {p.lunar_month.convention})</>} />
         <Row k="Ayanamsa" v={`${r.ayanamsa.name}: ${r.ayanamsa.value_deg.toFixed(4)}°`} />
       </tbody></table><p className="text-xs text-stone-600 mt-3">Times are local to the chosen city. Tithi, Nakshatra, Yoga and Karana are those prevailing at the time entered; “until” shows when each ends.</p></div>}
+      {r?.choghadiya && <div className="card p-4 overflow-x-auto"><h2 className="font-cinzel text-maroon mb-2">Choghadiya</h2>
+        <div className="grid sm:grid-cols-2 gap-4 min-w-[300px]">{["day", "night"].map((part) => (
+          <table key={part} className="w-full text-sm"><thead><tr className="text-left text-maroon"><th colSpan={2} className="capitalize">{part}</th></tr></thead><tbody>
+            {r.choghadiya.filter((c: any) => c.period === part).map((c: any) => (
+              <tr key={part + c.index} className="border-t border-gold/30"><td className="py-1">{hm(c.start)} – {hm(c.end)}</td><td className={c.good ? "text-green-800" : "text-red-800"}><span className="deva">{c.name_sa}</span> {c.name} {c.good ? "(good)" : "(avoid)"}</td></tr>))}</tbody></table>))}</div>
+        <p className="text-xs text-stone-600 mt-2">Traditional guide for choosing times; good: Amrit, Shubh, Labh, Char; usually avoided: Udveg, Kaal, Rog.</p></div>}
+      {r?.hora_table && <div className="card p-4 overflow-x-auto"><h2 className="font-cinzel text-maroon mb-2">Hora (planetary hours)</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 text-xs min-w-[300px]">{r.hora_table.map((h: any) => (
+          <div key={h.number} className="rounded border border-gold/50 bg-white/70 px-2 py-1"><b>{h.lord}</b> <span className="deva">{h.lord_sa}</span><br />{hm(h.start)} – {hm(h.end)} {h.is_day ? "☀" : "☾"}</div>))}</div></div>}
     </div>
   );
 }

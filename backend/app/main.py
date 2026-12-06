@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from . import db, naming, numerology
 from .data import nakshatra_data as nd
+from .data import library as lib
 from .data.sacred_seed import TEXTS
 
 logging.basicConfig(level=logging.INFO)
@@ -151,6 +152,65 @@ def numerology_name(name: str = Query(min_length=1, max_length=80), system: Lite
             "planet": t[0] if t else None, "gemstone": t[2] if t else None, "colors": t[3] if t else None}
 
 
+@app.get("/api/selftest")
+def selftest():
+    try:
+        from . import astro
+        return astro.self_test()
+    except Exception as e:
+        log.exception("selftest failed")
+        raise HTTPException(500, f"Calculation engine error: {type(e).__name__}: {e}")
+
+
+@app.get("/api/panchang/month")
+def panchang_month(year: int = Query(ge=1583, le=2100), month: int = Query(ge=1, le=12), latitude: float = Query(ge=-90, le=90),
+                   longitude: float = Query(ge=-180, le=180), timezone: str | None = None, ayanamsa: str = "lahiri",
+                   node: str = "mean", sunrise_mode: str = "standard"):
+    try:
+        from . import astro
+        return astro.month_panchang(year, month, latitude, longitude, timezone, ayanamsa, node, sunrise_mode)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except Exception as e:
+        log.exception("month panchang failed")
+        raise HTTPException(500, f"Calculation engine error: {type(e).__name__}: {e}")
+
+
+@app.get("/api/library")
+def library(category: str | None = None, q: str = ""):
+    out = []
+    for x in lib.LIBRARY:
+        if category and x["category"].lower() != category.lower():
+            continue
+        blob = " ".join([x["title"], x["source"], x["meaning"], x["iast"], x["text_sa"], " ".join(x["tags"])]).lower()
+        if q and q.lower() not in blob:
+            continue
+        out.append(x)
+    return {"categories": sorted({x["category"] for x in lib.LIBRARY}), "items": out}
+
+
+@app.get("/api/glossary")
+def glossary():
+    from . import interpret
+    return {"terms": [{"term": t, "text": d} for t, d in lib.GLOSSARY], "sources": [{"title": t, "text": d} for t, d in lib.SOURCES],
+            "planets": [{"planet": k, "sa": v[0], "themes": v[1]} for k, v in interpret.PLANET.items()],
+            "houses": [{"house": k, "themes": v} for k, v in interpret.HOUSE.items()], "disclaimer": interpret.DISCLAIMER}
+
+
+@app.get("/api/time-range")
+def time_range(date: str, start: str, end: str, latitude: float = Query(ge=-90, le=90), longitude: float = Query(ge=-180, le=180),
+               timezone: str | None = None, ayanamsa: str = "lahiri", node: str = "mean", step: int = 2):
+    try:
+        _date.fromisoformat(date)
+        from . import astro
+        return astro.time_range(date, start, end, latitude, longitude, timezone, ayanamsa, node, step)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except Exception as e:
+        log.exception("time range failed")
+        raise HTTPException(500, f"Calculation engine error: {type(e).__name__}: {e}")
+
+
 @app.get("/api/deities")
 def deities():
     return [{"name_en": n["deity_en"], "name_sa": n["deity_sa"], "association_type": "nakshatra",
@@ -187,7 +247,7 @@ def panchang_calculate(date: str, time: str = "06:00", latitude: float = 28.6139
                        timezone: str | None = None, tradition: str = "north"):
     b = BirthInput(date=date, time=time, latitude=latitude, longitude=longitude, timezone=timezone, tradition=tradition)
     r = _astro(b)
-    return {"input": r["input"], "ayanamsa": r["ayanamsa"], "panchang": r["panchang"]}
+    return {"input": r["input"], "ayanamsa": r["ayanamsa"], "panchang": r["panchang"], "choghadiya": r.get("choghadiya"), "hora_table": r.get("hora_table")}
 
 
 def _recommend(b: BirthInput, r: dict, limit=30):
@@ -216,7 +276,15 @@ def generate(b: BirthInput):
     except Exception as e:
         log.exception("naming failed")
         raise HTTPException(500, f"Naming engine error: {type(e).__name__}: {e}")
-    out = {"astro": r, "numerology": num, "naming": recs, "sacred_texts": TEXTS, "disclaimer": DISCLAIMER,
+    picks = [x for i in lib.REPORT_IDS for x in lib.LIBRARY if x["id"] == i]
+    graha = []
+    for role, planet in (("Moon-sign ruler", r["traditional"]["rashi_ruler"]), ("Lagna lord", r["kundli"]["houses"][0]["lord"])):
+        g = lib.GRAHA.get(planet)
+        if g and not any(x["planet"] == planet for x in graha):
+            graha.append({"role": role, "planet": planet, "planet_sa": g[0], "text_sa": g[1], "iast": g[2], "meaning": g[3], "source": lib.GRAHA_SOURCE})
+    out = {"astro": r, "numerology": num, "naming": recs, "graha_stotras": graha,
+           "sacred_texts": [{"text_sa": x["text_sa"], "transliteration": x["iast"], "meaning_en": x["meaning"], "source_reference": x["source"],
+                             "verified": x["verified"], "title": x["title"]} for x in picks], "disclaimer": DISCLAIMER,
            "child_name": b.name, "place": b.place, "gender": b.gender, "id": None, "delete_token": None}
     if b.save:
         if not db.enabled():

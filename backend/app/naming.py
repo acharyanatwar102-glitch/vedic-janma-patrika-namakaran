@@ -24,17 +24,30 @@ def _key(syl_sa: str):
     return first_akshara(syl_sa)
 
 
+_LONG = {"\u093F": "\u0940", "\u0941": "\u0942"}                       # short -> long vowel signs
+_RETRO = {"ड": "द", "ट": "त", "ठ": "थ", "ढ": "ध", "ण": "न", "इ": "ई", "उ": "ऊ"}   # retroflex -> dental; short -> long independent vowels
+
+
+def _family(k):
+    """Sound family: vowel length and retroflex/dental differences ignored."""
+    return (_RETRO.get(k[0], k[0]), _LONG.get(k[1], k[1]))
+
+
 def syllable_score(name_sa: str, rec: dict) -> tuple[float, str]:
     k = first_akshara(name_sa)
     if not k:
         return 0.0, "no Devanagari form"
-    if k == _key(rec["syllable_sa"]):
+    target = _key(rec["syllable_sa"])
+    if k == target:
         return 1.0, "starts with the Janma Akshara"
-    # other padas of the same nakshatra
+    if (k[0], _LONG.get(k[1], k[1])) == (target[0], _LONG.get(target[1], target[1])):
+        return 0.9, "same syllable, vowel length differs (commonly treated as equivalent)"
+    if _family(k) == _family(target):
+        return 0.75, "same sound family (dental/retroflex or short/long vowel); confirm with your priest"
     for p in range(1, 5):
-        if k == _key(nd.pada_record(rec["nakshatra_number"], p)["syllable_sa"]):
-            return 0.6, "starts with another pada syllable of the same Nakshatra"
-    if k[0] == _key(rec["syllable_sa"])[0]:
+        if _family(k) == _family(_key(nd.pada_record(rec["nakshatra_number"], p)["syllable_sa"])):
+            return 0.55, "starts with another pada syllable of the same Nakshatra"
+    if _RETRO.get(k[0], k[0]) == _RETRO.get(target[0], target[0]):
         return 0.35, "same starting consonant, different vowel"
     return 0.0, "no syllable match"
 

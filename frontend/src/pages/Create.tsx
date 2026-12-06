@@ -5,7 +5,8 @@ import { z } from "zod";
 import { useNavigate } from "react-router-dom";
 import { Check, Loader2, MapPin, X } from "lucide-react";
 import { api } from "../api";
-import { Place, searchCities } from "../cities";
+import { searchCities } from "../cities";
+import type { Place } from "../cities";
 
 const schema = z.object({
   name: z.string().max(80).optional(),
@@ -25,13 +26,29 @@ const schema = z.object({
   save: z.boolean(),
 });
 type F = z.infer<typeof schema>;
+function Recent() {
+  const nav = useNavigate();
+  let h: any[] = [];
+  try { h = JSON.parse(localStorage.getItem("vjp_history") || "[]"); } catch {}
+  if (!h.length) return null;
+  return (
+    <section className="card max-w-2xl mx-auto p-4 mt-4" aria-label="Recent reports">
+      <h2 className="font-cinzel text-maroon mb-2">Recent reports on this device</h2>
+      <ul className="divide-y divide-gold/30">{h.map((x) => (
+        <li key={x.t} className="py-2 flex items-center justify-between gap-2 text-sm"><span>{x.name} · {x.date}{x.place ? ` · ${String(x.place).split(",")[0]}` : ""}</span>
+          <button type="button" className="btn-alt !py-1" onClick={() => { sessionStorage.setItem("vjp_result", JSON.stringify(x.r)); nav("/report"); }}>Open</button></li>))}</ul>
+      <button type="button" className="text-xs underline mt-2" onClick={() => { localStorage.removeItem("vjp_history"); nav(0); }}>Clear recent reports</button>
+    </section>
+  );
+}
 type Hit = { display_name: string; latitude: number; longitude: number; timezone: string | null };
 
 export default function Create() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem("vjp_prefs") || "{}"); } catch { return {}; } })();
   const nav = useNavigate();
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<F>({
     resolver: zodResolver(schema),
-    defaultValues: { gender: "unisex", time_exact: true, tradition: "north", numerology_system: "chaldean", save: false, time: "06:00:00", ayanamsa: "lahiri", node: "mean", sunrise_mode: "standard" } as any,
+    defaultValues: { gender: "unisex", time_exact: true, tradition: "north", numerology_system: "chaldean", save: false, time: "06:00:00", ayanamsa: "lahiri", node: "mean", sunrise_mode: "standard", ...saved } as any,
   });
   const [q, setQ] = useState(""); const [local, setLocal] = useState<Place[]>([]); const [remote, setRemote] = useState<Place[]>([]);
   const [chosen, setChosen] = useState<Place | null>(null); const [open, setOpen] = useState(false);
@@ -75,12 +92,15 @@ export default function Create() {
       const body = { ...v, timezone: v.timezone || null, name: v.name || null };
       const r = await api("/api/patrika/generate", { method: "POST", body: JSON.stringify(body) });
       sessionStorage.setItem("vjp_result", JSON.stringify(r));
+      try { localStorage.setItem("vjp_prefs", JSON.stringify({ ayanamsa: v.ayanamsa, node: v.node, sunrise_mode: v.sunrise_mode, tradition: v.tradition, numerology_system: v.numerology_system })); } catch {}
+      try { const h = JSON.parse(localStorage.getItem("vjp_history") || "[]"); h.unshift({ t: Date.now(), name: v.name || "Unnamed", date: v.date, place: v.place || "", r }); localStorage.setItem("vjp_history", JSON.stringify(h.slice(0, 5))); } catch {}
       nav(r.id ? `/report/${r.id}` : "/report");
     } catch (e: any) { setErr(e.message); setBusy(false); }
   }
   const E = ({ k }: { k: keyof F }) => errors[k] ? <p role="alert" className="text-red-700 text-sm">{String(errors[k]?.message)}</p> : null;
 
   return (
+    <>
     <form onSubmit={handleSubmit(onSubmit)} className="card grid gap-4 max-w-2xl mx-auto p-4 sm:p-6" noValidate>
       <div><p className="deva text-maroon text-lg">जन्म विवरण</p><h1 className="font-cinzel text-2xl text-maroon">Birth details</h1></div>
       <div><label className="label" htmlFor="name">Baby’s name (optional)</label><input id="name" className="input" {...register("name")} /></div>
@@ -147,5 +167,7 @@ export default function Create() {
         {srv === "ready" ? "● Server ready" : srv === "waking" ? "◌ Waking up the server (free tier, up to a minute)…" : "● Server not reachable. Generating may fail; please try again later."}</p>
       <button className="btn w-full sm:w-fit" disabled={busy}>{busy ? <><Loader2 className="animate-spin" size={16} /> Calculating the heavens…</> : "Generate Janma Patrika"}</button>
     </form>
+    <Recent />
+    </>
   );
 }

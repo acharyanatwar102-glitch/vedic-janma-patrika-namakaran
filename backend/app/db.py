@@ -16,19 +16,20 @@ def _conn():
 
 @lru_cache(maxsize=1)
 def load_names():
-    """Names from DB when available, else bundled seed."""
+    """Bundled seed names, merged with any extra/updated rows from the database (database wins on duplicates)."""
+    from .data.names_seed import NAMES
+    merged = {(n["name_en"], n["name_sa"]): n for n in NAMES}
     if enabled():
         try:
             with _conn() as c, c.cursor() as cur:
                 cur.execute("SELECT name_en,name_sa,gender,meaning,sanskrit_root,origin,regional_language,source_reference,verified FROM baby_names")
-                rows = cur.fetchall()
-            if rows:
                 keys = ["name_en", "name_sa", "gender", "meaning", "sanskrit_root", "origin", "regional_language", "source_reference", "verified"]
-                return [dict(zip(keys, r)) for r in rows]
+                for r in cur.fetchall():
+                    d = dict(zip(keys, r))
+                    merged[(d["name_en"], d["name_sa"])] = d
         except Exception:
             pass
-    from .data.names_seed import NAMES
-    return NAMES
+    return list(merged.values())
 
 
 def save_patrika(inp: dict, astro: dict, naming: list, tradition: str, full: dict) -> tuple[str, str]:

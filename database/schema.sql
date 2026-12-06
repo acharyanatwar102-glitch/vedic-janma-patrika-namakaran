@@ -58,3 +58,6 @@ CREATE TABLE IF NOT EXISTS sacred_texts (
   source_reference TEXT, verified BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE INDEX IF NOT EXISTS idx_sacred_nakshatra ON sacred_texts (nakshatra);
+
+-- safe upgrade for databases created before saved links stored the full report
+ALTER TABLE generated_patrikas ADD COLUMN IF NOT EXISTS full_report_json JSONB;

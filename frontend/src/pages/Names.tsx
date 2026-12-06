@@ -1,6 +1,28 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 
+const GRID = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
+const reduce = (n: number): number => { while (n > 9) n = String(n).split("").reduce((a, c) => a + Number(c), 0); return n; };
+function LoShu() {
+  const [dob, setDob] = useState("");
+  const digits = dob ? dob.replace(/-/g, "").split("").map(Number).filter((x) => x > 0) : [];
+  const count = (n: number) => digits.filter((x) => x === n).length;
+  const mulank = dob ? reduce(Number(dob.slice(8, 10))) : null; const bhagyank = dob ? reduce(dob.replace(/-/g, "").split("").reduce((a, c) => a + Number(c), 0)) : null;
+  const missing = dob ? [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => !count(n)) : [];
+  return (
+    <section className="card p-4 space-y-3">
+      <h2 className="font-cinzel text-maroon">Birth-date numerology and Lo Shu grid</h2>
+      <div className="flex flex-wrap gap-2 items-end"><div><label className="label" htmlFor="ls">Date of birth</label><input id="ls" type="date" className="input" value={dob} onChange={(e) => setDob(e.target.value)} /></div></div>
+      {dob && <div className="grid sm:grid-cols-2 gap-4 items-start">
+        <table className="text-center border-collapse mx-auto" aria-label="Lo Shu grid"><tbody>{GRID.map((row, i) => <tr key={i}>{row.map((n) => (
+          <td key={n} className="border border-gold w-16 h-16 align-middle text-maroon font-cinzel text-lg">{count(n) ? String(n).repeat(count(n)) : <span className="text-stone-300">{n}</span>}</td>))}</tr>)}</tbody></table>
+        <div className="text-sm space-y-1"><p>Mulank (day): <b>{mulank}</b></p><p>Bhagyank (full date): <b>{bhagyank}</b></p>
+          <p>Missing numbers: {missing.length ? missing.join(", ") : "none"}</p>
+          <p className="text-xs text-stone-600">The Lo Shu grid places the digits of the birth date (zeros ignored) in a 3x3 magic square. A traditional numerology tool, not a prediction.</p></div></div>}
+    </section>
+  );
+}
+
 export default function Names() {
   const [nak, setNak] = useState(1); const [pada, setPada] = useState(1); const [gender, setGender] = useState("unisex");
   const [res, setRes] = useState<any>(null); const [err, setErr] = useState(""); const [naks, setNaks] = useState<any[]>([]);
@@ -32,6 +54,7 @@ export default function Names() {
         {num && <p>Total {num.compound ?? "—"} → <b>Namaank {num.namaank ?? "—"}</b>{num.planet && <> · ruled by {num.planet} · gemstone tradition: {num.gemstone}</>}</p>}
         <p className="text-xs text-stone-600">Traditional cultural association, not a prediction.</p>
       </section>
+      <LoShu />
     </div>
   );
 }

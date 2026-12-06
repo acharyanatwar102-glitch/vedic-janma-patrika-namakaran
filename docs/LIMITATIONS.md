@@ -29,3 +29,27 @@
 - NOT run anywhere yet: the rewritten ephemeris engine (ayanamsa/node/sunrise options, boundary check), new API routes, and the new React pages. Treat the first deployment as a test.
 - "100% accurate" cannot be guaranteed; see docs/VALIDATION.md. Names: 219 starter names; about 14 of 108 padas still have no names.
 - Not included: Ashtakoota (Kundli Milan), divisional charts other than D9, Shadbala, deity artwork, nakshatra-specific mantras.
+
+## v3: content status
+- Sacred Library (24 texts) and Graha stotras (9) were assembled from standard published readings, NOT scholar-verified. Every entry is marked "scholar review pending", except Manusmriti 2.30 which was checked against the Ganganatha Jha edition. Have a priest or Sanskrit scholar review before ritual use.
+- Not implemented: Ashtakoota matching, Ashtakavarga, Shadbala, divisional charts beyond D2-D12, nakshatra-specific mantras, deity artwork, transits (Gochar), Sade Sati.
+- New pure-Python logic (vargas, karakas, aspects, combustion, hora, mool) is unit-tested; the ephemeris-dependent wiring, API routes and React pages have not been run.
+
+## v5: effects, special conditions and remedies
+- "Planet themes" are composed from standard significations of each planet and house plus dignity, combustion and retrograde status. They are tendencies in traditional language, not predictions, and are not individually scholar-reviewed.
+- Special conditions computed: Mangal (Mars in houses 1, 2, 4, 7, 8, 12 from Lagna and Moon; cancellation rules not evaluated), Kaal Sarp pattern (a modern concept not in classical Parashara), Sun/Moon with a node, Mool nakshatra. Neecha Bhanga, Sade Sati, Pitra dosha and gemstone advice are intentionally not included.
+- Remedies are customary and gentle (mantra, charity, temple visit); mantras and donation lists vary by tradition and are marked scholar review pending.
+
+## v6: documents, month Panchang, accuracy tools
+- New: Monthly Panchang (PDF), Document studio (Namakaran invitation, naming certificate, birth announcement; A5 PDF/PNG), page chooser for report export, recent reports on this device, ayanamsa comparison table, engine self-test.
+- Monthly values are those at local sunrise. Observance dates (e.g. Ekadashi vrata, festivals) follow extra rules and are NOT computed; only the tithi at sunrise is marked.
+- The self-test compares against standard J2000 reference values with tolerances; it detects a broken install or wrong mode, not small differences between software. Reference values were not independently re-verified here.
+- Not run: the new React pages, PDF export of the new documents, and the real Swiss Ephemeris wiring (only the app logic was exercised against a stand-in ephemeris).
+
+## v7: accuracy and options
+- Adhika masa is now detected (a lunar month containing no sankranti is labelled Adhika; it takes the name of the following month). Kshaya masa is flagged in the data but not named separately.
+- Births before 1970 show a warning, because historical time-zone rules (tzdata) can be approximate.
+- Bhava Chalit is the equal-house variant (Lagna degree in the middle of house 1). Sripati/Placidus chalit are not implemented.
+- Name matching treats short/long vowels (0.9) and dental/retroflex pairs (0.75) as related sound families, so more names appear; confirm with a priest which spellings your family accepts. 273 starter names; about 28 of 108 padas (unusual syllables such as Gha, Ṅa, Chha, Khi, Tha, Jha, Ña) still have no matching name.
+- Choghadiya uses the standard day and night cycles and was derived from the common printed tables; compare with a trusted panchang before relying on it.
+- Frontend type-checked with the local TypeScript compiler against stand-in declarations for the libraries (no real build, no browser test).

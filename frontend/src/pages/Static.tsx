@@ -1,3 +1,22 @@
+import { useState } from "react";
+import { api } from "../api";
+
+function SelfTest() {
+  const [r, setR] = useState<any>(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  async function run() { setBusy(true); setErr(""); try { setR(await api("/api/selftest")); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } }
+  return (
+    <section className="card p-5 sm:p-6 space-y-3">
+      <h2 className="font-cinzel text-xl text-maroon">Engine self-test</h2>
+      <p className="text-sm text-stone-700">Checks the astronomy engine against standard J2000 reference values (ayanamsa, Sun, Moon and lunar node).</p>
+      <button className="btn" onClick={run} disabled={busy}>{busy ? "Running…" : "Run self-test"}</button>
+      {err && <p role="alert" className="text-red-700 text-sm">{err}</p>}
+      {r && <div className="text-sm"><p className={r.all_ok ? "text-green-800" : "text-red-700"}><b>{r.all_ok ? "All checks passed" : "Some checks failed"}</b> · {r.ephemeris}</p>
+        <ul className="mt-1 space-y-1">{r.checks.map((c: any) => <li key={c.name}>{c.ok ? "✓" : "✗"} {c.name}: got {c.got}, expected {c.expected} (±{c.tolerance})</li>)}</ul>
+        <p className="text-xs text-stone-600 mt-2">{r.note}</p></div>}
+    </section>
+  );
+}
+
 export function About() {
   return (
     <article className="max-w-3xl mx-auto space-y-6">
@@ -14,6 +33,7 @@ export function About() {
         </p>
         <p className="mt-3 text-sm text-stone-600">Feedback and corrections from scholars and priests are welcome and help improve the verified content.</p>
       </section>
+      <SelfTest />
       <section className="card p-5 sm:p-6 space-y-3">
         <h2 className="font-cinzel text-xl text-maroon">About the calculations</h2>
         <p>Positions are computed with the Swiss Ephemeris using the sidereal zodiac and Lahiri (Chitra Paksha) ayanamsa. Local birth time is converted to UTC using historical timezone data. The Vedic day starts at local sunrise.</p>

@@ -124,3 +124,72 @@ def test_yogas():
 def test_day_periods():
     p = vedic.day_periods(0.0, 8.0, 1)      # Monday: Rahu = 2nd eighth
     assert p["rahu_kalam"] == (1.0, 2.0) and abs(p["abhijit"][0] - 7 * 8 / 15) < 1e-9
+
+
+def test_vargas():
+    v = vedic.varga_rashi
+    assert [v(0, 3), v(10, 3), v(20, 3)] == [1, 5, 9]               # D3 Aries: Aries, Leo, Sagittarius
+    assert v(0, 10) == 1 and v(30, 10) == 10                        # D10: Taurus 0 -> Capricorn
+    assert v(60, 12) == 3 and v(60 + 2.5, 12) == 4                  # D12 Gemini: Gemini, Cancer
+    assert (v(5, 2), v(20, 2), v(35, 2), v(50, 2)) == (5, 4, 4, 5)  # D2 hora
+    assert v(30, 7) == 8 and v(0, 7) == 1                           # D7: Taurus (even) starts from 7th = Scorpio
+    assert v(0, 4) == 1 and v(7.5, 4) == 4 and v(22.5, 4) == 10    # D4: Aries, Cancer, Capricorn
+
+
+def test_karakas_aspects_combust():
+    pl = [{"name_en": n, "name_sa": n, "degree_in_sign": d, "house": h, "rashi_number": h, "longitude": (h - 1) * 30 + d}
+          for n, d, h in [("Sun", 10, 1), ("Moon", 25, 2), ("Mars", 5, 3), ("Mercury", 15, 1), ("Jupiter", 20, 4), ("Venus", 1, 5), ("Saturn", 12, 6)]]
+    k = vedic.chara_karakas(pl)
+    assert k[0]["karaka"] == "Atmakaraka" and k[0]["planet"] == "Moon" and k[-1]["planet"] == "Venus"
+    a = {x["planet"]: x for x in vedic.aspects(pl)}
+    assert a["Mars"]["houses"] == [6, 9, 10] and a["Jupiter"]["houses"] == [8, 10, 12] and a["Saturn"]["houses"] == [8, 12, 3]
+    assert vedic.conjunctions(pl) == [{"rashi": 1, "planets": ["Sun", "Mercury"]}]
+    assert vedic.is_combust("Mercury", 15.0, 10.0, False) and not vedic.is_combust("Mercury", 40.0, 10.0, False)
+    assert not vedic.is_combust("Sun", 10, 10, False)
+
+
+def test_mool_ishta_hora_tithi():
+    assert vedic.mool_info(1, 1)["is_mool"] and vedic.mool_info(1, 1)["at_junction"] and not vedic.mool_info(2, 1)["is_mool"]
+    assert vedic.ishta_kala(60.0)["ghati"] == 2 and vedic.ishta_kala(60.0)["pala"] == 30
+    h1 = vedic.hora_at(0.5, 0.0, 12.0, 24.0, 0)           # Sunday, first hora = Sun
+    h2 = vedic.hora_at(1.5, 0.0, 12.0, 24.0, 0)
+    assert h1["lord"] == "Sun" and h2["lord"] == "Venus"
+    assert vedic.hora_at(12.5, 0.0, 12.0, 24.0, 0)["number"] == 13
+    assert vedic.tithi_group(4) == "Rikta" and vedic.tithi_group(15) == "Purna" and vedic.tithi_group(30) == "Purna" and vedic.tithi_group(1) == "Nanda"
+
+
+from app import interpret
+
+
+def test_interpret_rules():
+    assert interpret.kaal_sarp(10.0, [20, 50, 100, 150, 170, 175, 179]) is True
+    assert interpret.kaal_sarp(10.0, [20, 50, 100, 200, 170, 175, 179]) is False
+    m = interpret.mangal(7, 7, 1, None)
+    assert m["from_lagna"] and m["house_from_moon"] == 7 and interpret.mangal(3, 5, 3, None)["from_moon"] is False
+    p = {"name_en": "Mars", "house": 4, "rashi_en": "Cancer", "rashi_sa": "कर्क", "dignity": "debilitated", "combust": True, "retrograde": True}
+    r = interpret.planet_reading(p)
+    assert set(r["tags"]) == {"debilitated", "combust", "retrograde"} and "home" in r["reading"]
+    assert interpret.remedies_for(["Sun", "Sun", "Moon"], {"Sun": "x", "Moon": "y"}) [0]["mantra_sa"].startswith("ॐ ह्रां")
+
+
+def test_choghadiya_hora_chalit():
+    c = vedic.choghadiya(0.0, 12.0, 24.0, 0)                       # Sunday
+    assert [x["name"] for x in c[:8]] == ["Udveg", "Char", "Labh", "Amrit", "Kaal", "Shubh", "Rog", "Udveg"]
+    assert [x["name"] for x in c[8:]] == ["Shubh", "Amrit", "Char", "Rog", "Kaal", "Labh", "Udveg", "Shubh"]   # Sunday night
+    assert vedic.choghadiya(0, 12, 24, 1)[0]["name"] == "Amrit" and [x["name"] for x in vedic.choghadiya(0, 12, 24, 1)[8:]] == ["Char", "Rog", "Kaal", "Labh", "Udveg", "Shubh", "Amrit", "Char"]
+    assert vedic.choghadiya(0, 12, 24, 6)[0]["name"] == "Kaal" and vedic.choghadiya(0, 12, 24, 6)[8]["name"] == "Labh"
+    h = vedic.hora_table(0.0, 12.0, 24.0, 0)
+    assert len(h) == 24 and h[0]["lord"] == "Sun" and h[1]["lord"] == "Venus" and h[12]["lord"] == HORA_AFTER_12
+    assert vedic.chalit_house(100.0, 100.0) == 1 and vedic.chalit_house(114.9, 100.0) == 1 and vedic.chalit_house(115.1, 100.0) == 2
+    assert vedic.chalit_house(99.0, 100.0) == 1 and vedic.chalit_house(84.9, 100.0) == 12
+
+
+HORA_AFTER_12 = "Jupiter"   # Sunday: hora number 13 -> index 12 % 7 = 5 in Sun, Venus, Mercury, Moon, Saturn, Jupiter, Mars
+
+
+def test_name_families():
+    from app import naming
+    rec = nd.pada_record(9, 1)                                   # Ashlesha pada 1: डी
+    assert naming.syllable_score("दिनेश", rec)[0] == 0.75         # dental for retroflex + short for long vowel -> sound family
+    assert naming.syllable_score("डीप", rec)[0] == 1.0
+    assert naming.syllable_score("मोहन", rec)[0] == 0.0
