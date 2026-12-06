@@ -61,6 +61,7 @@ export default function Home() {
       <section className="card p-5 text-center">
         <p className="text-sm text-stone-600">Designed and developed by</p>
         <p className="font-cinzel text-xl text-maroon">Natwar Acharya</p>
+        <p className="text-sm text-stone-700 max-w-xl mx-auto mt-1">Data Analyst and software developer building ERP systems, 3D design software, and automation solutions. Currently working on agentic AI.</p>
         <Link to="/about" className="text-sm underline decoration-gold underline-offset-4 text-maroon">About the developer</Link>
       </section>
     </div>
